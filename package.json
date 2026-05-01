@@ -1,0 +1,22 @@
+{
+  "name": "coursera-prototype-toolbar",
+  "version": "0.1.0",
+  "description": "A drop-in dev toolbar for HTML prototypes — experiment switcher, features list, and trigger events.",
+  "main": "prototype-toolbar.js",
+  "files": [
+    "prototype-toolbar.js",
+    "prototype-toolbar.css",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "npx serve . -l 3457",
+    "demo": "npx serve . -l 3457"
+  },
+  "keywords": ["prototype", "design", "toolbar", "experiment", "ab-test"],
+  "author": "nella-droid",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nella-droid/coursera-prototype-toolbar.git"
+  }
+}

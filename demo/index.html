@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prototype Toolbar — Demo</title>
+
+  <!-- Fonts (the toolbar uses Material Symbols Rounded for icons) -->
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+
+  <!-- Toolbar styles -->
+  <link rel="stylesheet" href="../prototype-toolbar.css">
+
+  <!-- Demo page styles (not part of the toolbar) -->
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      color: #1f1f1f;
+      background: #f7f8fa;
+    }
+    .page { max-width: 760px; margin: 0 auto; padding: 64px 24px 160px; }
+    h1 { font-size: 36px; margin: 0 0 8px; }
+    h2 { font-size: 22px; margin: 32px 0 8px; }
+    p { line-height: 1.55; color: #2d3038; }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin: 16px 0;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      background: #ebf2fb;
+      color: #0056d2;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Variant-scoped styles — toggle by changing experiment in the toolbar.
+       The toolbar adds `proto-experiment-<id>` to <body>. */
+    body.proto-experiment-a #variant-banner { background: #ebf2fb; color: #003d99; }
+    body.proto-experiment-b #variant-banner { background: #fce4ec; color: #9c0046; }
+    body.proto-experiment-c #variant-banner { background: #e6f4ea; color: #1b5e20; }
+
+    body.proto-experiment-a #variant-banner::after { content: ' — Experiment A'; }
+    body.proto-experiment-b #variant-banner::after { content: ' — Experiment B'; }
+    body.proto-experiment-c #variant-banner::after { content: ' — Experiment C'; }
+
+    #variant-banner {
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+
+    /* Modal */
+    .demo-modal-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 5000;
+      align-items: center;
+      justify-content: center;
+    }
+    .demo-modal-backdrop.is-open { display: flex; }
+    .demo-modal {
+      background: #fff;
+      width: min(480px, calc(100vw - 32px));
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.2);
+    }
+    .demo-modal h3 { margin-top: 0; }
+    .demo-modal button {
+      margin-top: 16px;
+      padding: 10px 20px;
+      background: #0056d2;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <span class="pill">DEMO</span>
+    <h1>Prototype Toolbar</h1>
+    <p>This page demonstrates every control in the toolbar. Try the dark pills in the bottom-left corner.</p>
+
+    <div id="variant-banner">You are viewing the default variant</div>
+
+    <div class="card" id="card-features">
+      <h2>What's on this page</h2>
+      <p>
+        Click the <strong>checklist icon</strong> in the toolbar to open the features list.
+        Items with selectors will highlight elements on this page; items with actions will trigger
+        callbacks (e.g. the "Open intro modal" item below).
+      </p>
+    </div>
+
+    <div class="card" id="card-experiments">
+      <h2>Experiments</h2>
+      <p>
+        Click the <strong>Experiment</strong> dropdown to switch between A, B, and C.
+        Notice the banner above changes color — the toolbar sets <code>body.proto-experiment-&lt;id&gt;</code>
+        so your CSS can style each variant.
+      </p>
+    </div>
+
+    <div class="card" id="card-triggers">
+      <h2>Triggers</h2>
+      <p>
+        Click the <strong>bolt icon</strong> for the trigger flyout. Use it to fire arbitrary callbacks:
+        in this demo it opens a modal or shows a toast.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>How to use this in your project</h2>
+      <p>
+        See the <a href="https://github.com/nella-droid/coursera-prototype-toolbar">README</a>
+        — drop in two files, call <code>PrototypeToolbar.init({...})</code>, and you're done.
+      </p>
+    </div>
+  </main>
+
+  <!-- Demo intro modal -->
+  <div class="demo-modal-backdrop" id="demo-modal">
+    <div class="demo-modal">
+      <h3>👋 Hello from a feature action</h3>
+      <p>This modal opened because you clicked a feature whose <code>action</code> is defined in the toolbar config.</p>
+      <button type="button" onclick="document.getElementById('demo-modal').classList.remove('is-open')">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast for triggers -->
+  <div id="demo-toast" style="position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#1f1f1f;color:#fff;padding:12px 20px;border-radius:8px;z-index:9000;display:none;font-family:'Source Sans 3',sans-serif;font-weight:600;"></div>
+
+  <!-- The toolbar -->
+  <script src="../prototype-toolbar.js"></script>
+  <script>
+    function showToast(msg) {
+      var t = document.getElementById('demo-toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._hideTimer);
+      t._hideTimer = setTimeout(function(){ t.style.display = 'none'; }, 2400);
+    }
+
+    PrototypeToolbar.init({
+      home: { href: '#top', label: 'Home' },
+
+      experiments: [
+        { id: 'a', label: 'Experiment A' },
+        { id: 'b', label: 'Experiment B' },
+        { id: 'c', label: 'Experiment C' }
+      ],
+
+      reloadOnExperimentChange: false,
+
+      features: {
+        a: {
+          sections: [
+            {
+              title: 'On this page',
+              items: [
+                { text: 'Variant banner (highlights on the page)', hl: '#variant-banner' },
+                { text: 'Features card', hl: '#card-features' },
+                { text: 'Open intro modal (action)', action: 'openIntro' }
+              ]
+            }
+          ]
+        },
+        b: {
+          sections: [
+            {
+              title: 'New things in B',
+              items: [
+                { text: 'Triggers card has a pink border in B', hl: '#card-triggers' },
+                {
+                  text: 'Nested examples',
+                  hl: '#card-experiments',
+                  children: [
+                    { text: 'A nested feature with its own selector', hl: '#card-features' },
+                    { text: 'A nested feature without an action' }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        c: {
+          notice: 'Experiment C is still being scoped — features may change.',
+          sections: [
+            {
+              title: 'In progress',
+              items: [
+                { text: 'Header pill', hl: '.pill' }
+              ]
+            }
+          ]
+        }
+      },
+
+      actions: {
+        openIntro: function() {
+          document.getElementById('demo-modal').classList.add('is-open');
+          return true;
+        }
+      },
+
+      triggers: [
+        {
+          label: 'Show success toast',
+          icon: 'check_circle',
+          onClick: function() { showToast('✅ Trigger fired'); }
+        },
+        {
+          label: 'Open intro modal',
+          icon: 'school',
+          onClick: function() { document.getElementById('demo-modal').classList.add('is-open'); }
+        },
+        {
+          label: 'Coming soon (disabled)',
+          icon: 'star',
+          disabled: true
+        }
+      ]
+    });
+
+    // Optional: react to experiment changes globally
+    window.addEventListener('experiment-changed', function(e) {
+      console.log('Experiment changed to:', e.detail.id);
+    });
+  </script>
+</body>
+</html>
